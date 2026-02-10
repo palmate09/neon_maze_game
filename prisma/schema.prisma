@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id        Int         @id @default(autoincrement())
+  name      String      @db.VarChar(100)
+  email     String      @unique @db.VarChar(150)
+  mobile    String      @db.VarChar(15)
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+  scores    GameScore[]
+
+  @@map("players")
+}
+
+model GameScore {
+  id              Int      @id @default(autoincrement())
+  playerId        Int      @map("player_id")
+  gridSize        Int      @map("grid_size")
+  difficulty      String   @db.VarChar(20)
+  moves           Int
+  timeSeconds     Int      @map("time_seconds")
+  coveragePercent Decimal  @default(100.00) @map("coverage_percent") @db.Decimal(5, 2)
+  score           Int      @default(0)
+  playedAt        DateTime @default(now()) @map("played_at")
+  player          Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@map("game_scores")
+}
